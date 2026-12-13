@@ -1,22 +1,47 @@
 # WDA Windows Kit
 
+> 仓库地址：https://github.com/kimsioo/wda-windows-kit
+
 在 Windows 上让电脑操控 iPhone：截屏、点屏、打字、开 App，还能接成 MCP 交给 AI 用。
 
 不用 Mac，不用越狱，免费 Apple ID 就能跑，七天重签一次。
 
 ---
 
-## 这套东西由哪几块组成
+## 先说清楚：这不是原创
 
-| 组件 | 干什么 |
-|---|---|
-| WebDriverAgent（WDA） | 苹果的测试框架，跑在手机上，把屏幕操作暴露成 HTTP 接口 |
-| [SideTap](https://github.com/ucsandman/SideTap) | 开源壳，把 WDA 和一套 MCP 接口包好 |
-| [go-ios](https://github.com/danielpaulus/go-ios) | 电脑跟手机通信 |
-| [pymobiledevice3](https://github.com/doronz88/pymobiledevice3) | 挂开发者镜像 |
-| mcp-proxy | 把 SideTap 的接口转成 MCP，给 AI 客户端连 |
+**本项目不包含任何上游项目的源码。**
 
-本项目不重写上面任何一个，只做一件事：**把 Windows 上的完整流程、一键脚本和踩过的坑整理成能照做的一份。**
+真正干活的是下面这几个开源项目，本仓库只做一件事：把 Windows 上把它们串起来的那一段，连同踩过的坑，写成能照做的一份。所有命令和脚本都是按公开文档重写的。
+
+用了出问题，先去对应项目的 issue 里找，不要先来找我。
+
+---
+
+## 原项目地址
+
+| 项目 | 地址 | 在这套里干什么 |
+|---|---|---|
+| **SideTap** | https://github.com/ucsandman/SideTap | 把 WDA 和一套 MCP 接口包好的开源壳，`phone-harness` 就在它里面 |
+| **go-ios** | https://github.com/danielpaulus/go-ios | Windows 上跟 iOS 设备通信，提供 `ios.exe` |
+| **pymobiledevice3** | https://github.com/doronz88/pymobiledevice3 | 挂开发者镜像，绕开旧根证书库那一步靠它 |
+| **WebDriverAgent** | https://github.com/appium/WebDriverAgent | 苹果的测试框架，整套东西的核心 |
+
+还有一个 `mcp-proxy`，把 SideTap 的接口转成 MCP 协议，给 AI 客户端连。它一般随 Python 装进 Scripts 目录。
+
+---
+
+## 组件关系
+
+```
+手机（WDA）
+   ↑ go-ios
+电脑（pymobiledevice3 挂镜像 → SideTap 的 phone-harness）
+   ↑ mcp-proxy
+AI 客户端（填 http://<IP>:8081/mcp）
+```
+
+五个东西缺一个都跑不起来。
 
 ---
 
@@ -190,25 +215,27 @@ Mac 上直接 Xcode 跑 WDA，这些都没有。所以：**有 Mac 就用 Mac，
 
 ---
 
-## 借鉴与致谢
+## 致谢
 
-这个仓库里的流程不是我发明的，是把下面这些项目和它们的文档串起来，补上 Windows 这一段：
+这套流程不是我们发明的，是把下面这些项目和它们的文档串起来，补上 Windows 这一段：
 
-- **[SideTap](https://github.com/ucsandman/SideTap)**（ucsandman）：WDA + MCP 的开源壳，这套流程的地基。没有它就没有一键能用的东西
-- **[go-ios](https://github.com/danielpaulus/go-ios)**（danielpaulus）：Windows 上跟 iOS 设备通信的关键
-- **[pymobiledevice3](https://github.com/doronz88/pymobiledevice3)**（doronz88）：挂开发者镜像，绕开旧证书库
-- **WebDriverAgent**：苹果的测试框架，整套东西的核心
+- [SideTap](https://github.com/ucsandman/SideTap)：WDA + MCP 的开源壳，这套流程的地基
+- [go-ios](https://github.com/danielpaulus/go-ios)：Windows 上跟 iOS 设备通信的关键
+- [pymobiledevice3](https://github.com/doronz88/pymobiledevice3)：挂开发者镜像，绕开旧证书库
+- [WebDriverAgent](https://github.com/appium/WebDriverAgent)：苹果的测试框架，整套东西的核心
 - 以及一路上在 issue、博客、论坛里留下报错和解决办法的人
 
-脚本和文档里没有别人的私有代码，全部是按公开文档重写的。
+如果上面哪位的许可要求在这里保留声明而没做到，提个 issue，我们补。
 
 ---
 
 ## 免责声明
 
-只在你自己的设备、你自己的网络上用。
+**只在你自己的设备、你自己的网络上用。**
 
-用它操作别人的手机，或者绕过应用的风控、抓取他人数据，后果自己承担。
+用它操作别人的手机、绕过应用风控、抓取他人数据，后果自己承担，与本项目作者无关。
+
+本项目不保证任何环境的可用性。iOS 升级、SideTap 更新、苹果政策变化都可能让这套东西直接失效。
 
 ---
 
